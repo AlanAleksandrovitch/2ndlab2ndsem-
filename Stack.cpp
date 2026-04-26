@@ -1,0 +1,94 @@
+#include "Stack.h"
+#include "StackImplementation.h"
+#include "Implementation.h"
+#include <cstdlib>
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+static IStackImplementation* createImpl(StackContainer type) {
+    if (type == StackContainer::Vector) {
+        return new VectorStackImplementation();
+    } else {
+        return new ListStackImplementation();
+    }
+}
+Stack::Stack(StackContainer container):_containerType(container){
+	_pimpl = createImpl(_containerType);
+}
+
+Stack::Stack(const ValueType* valueArray, const size_t arraySize,
+    StackContainer container):Stack(container){
+	for (size_t i = 0; i<arraySize; i++){
+		push(valueArray[i]);
+	}
+}
+
+Stack::~Stack(){
+	delete _pimpl;
+}
+
+Stack::Stack(const Stack& copyStack){
+	_containerType = copyStack._containerType;
+	switch (copyStack._containerType){
+		case StackContainer::Vector:
+			_pimpl = new VectorStackImplementation(
+*static_cast<VectorStackImplementation*>(copyStack._pimpl)
+);
+			break;	
+		case StackContainer::List:
+			_pimpl = new ListStackImplementation(
+*static_cast<ListStackImplementation*>(copyStack._pimpl)
+);
+			break;
+
+	}
+}
+
+Stack& Stack::operator=(const Stack& copyStack){
+	if (this != &copyStack){
+		delete _pimpl;
+		_pimpl = nullptr;
+		Stack temp(copyStack);
+		swap(_pimpl, temp._pimpl);
+		swap(_containerType, temp._containerType);
+	}
+	return *this;
+}
+
+Stack::Stack(Stack&& moveStack) noexcept{
+	_pimpl = moveStack._pimpl;
+	_containerType = moveStack._containerType;
+	moveStack._pimpl = nullptr;
+}
+
+Stack& Stack::operator=(Stack&& moveStack) noexcept{
+	if (this != &moveStack) {
+		delete _pimpl;
+		_pimpl = moveStack._pimpl;
+		_containerType = moveStack._containerType;
+		moveStack._pimpl = nullptr;
+		moveStack._containerType = StackContainer::Vector;
+	}
+	return *this;
+}
+
+void Stack::push(const ValueType& value){
+	_pimpl->push(value);
+}
+
+void Stack::pop() {
+	_pimpl->pop();
+}
+
+const ValueType& Stack::top() const{
+	return _pimpl->top();
+}
+
+bool Stack::isEmpty() const{
+	return _pimpl->isEmpty();
+}
+
+size_t Stack::size() const{
+	return _pimpl->size();
+}
