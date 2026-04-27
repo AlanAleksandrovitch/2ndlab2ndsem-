@@ -33,12 +33,12 @@ Stack::Stack(const Stack& copyStack){
 	switch (copyStack._containerType){
 		case StackContainer::Vector:
 			_pimpl = new VectorStackImplementation(
-*static_cast<VectorStackImplementation*>(copyStack._pimpl)
+*dynamic_cast<VectorStackImplementation*>(copyStack._pimpl)
 );
 			break;	
 		case StackContainer::List:
 			_pimpl = new ListStackImplementation(
-*static_cast<ListStackImplementation*>(copyStack._pimpl)
+*dynamic_cast<ListStackImplementation*>(copyStack._pimpl)
 );
 			break;
 
